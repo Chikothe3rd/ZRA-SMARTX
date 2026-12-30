@@ -8,37 +8,37 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 220 25% 97%;
-    --foreground: 220 15% 15%;
+    --background: 0 0% 100%;
+    --foreground: 160 30% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 220 15% 15%;
+    --card-foreground: 160 30% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 220 15% 15%;
-    --primary: 210 95% 48%;
+    --popover-foreground: 160 30% 9%;
+    --primary: 158 64% 20%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 142 71% 45%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 220 20% 94%;
-    --muted-foreground: 220 15% 45%;
-    --accent: 38 95% 52%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 85% 60%;
+    --secondary: 110 28% 92%;
+    --secondary-foreground: 160 30% 9%;
+    --muted: 110 28% 94%;
+    --muted-foreground: 158 12% 34%;
+    --accent: 110 28% 90%;
+    --accent-foreground: 160 30% 9%;
+    --destructive: 354 72% 42%;
     --destructive-foreground: 0 0% 100%;
-    --success: 145 65% 45%;
+    --success: 158 64% 26%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 95% 52%;
+    --warning: 32 90% 34%;
     --warning-foreground: 0 0% 100%;
-    --error: 0 85% 60%;
+    --error: 354 72% 42%;
     --error-foreground: 0 0% 100%;
-    --info: 210 95% 48%;
+    --info: 205 70% 34%;
     --info-foreground: 0 0% 100%;
-    --border: 220 20% 88%;
-    --input: 220 20% 88%;
-    --ring: 210 95% 48%;
-    --radius: 0.75rem;
-    --gradient-hero: linear-gradient(135deg, hsl(210 95% 48%), hsl(210 95% 58%), hsl(145 65% 45%));
-    --gradient-success: linear-gradient(135deg, hsl(145 65% 45%), hsl(145 65% 35%));
-    --shadow-card: 0 4px 6px -1px hsl(220 15% 15% / 0.1), 0 2px 4px -2px hsl(220 15% 15% / 0.1);
+    --border: 130 14% 78%;
+    --input: 130 10% 58%;
+    --ring: 32 95% 44%;
+    --radius: 2px;
+    --gradient-hero: none;
+    --gradient-success: none;
+    --shadow-card: none;
 
     --sidebar-background: 0 0% 98%;
 
@@ -110,3 +110,16 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+
+/* Listing paper: the green-barred sheets that accounts were once printed on. */
+body { font-family: 'Public Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.page { width: min(100% - 40px, 1120px); margin-inline: auto; }
+.invoice { border: 1px solid hsl(var(--input)); background: #fff; margin: 0; }
+.invoice figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding: 20px 24px; border-bottom: 2px solid hsl(var(--foreground)); }
+.invoice table { width: 100%; border-collapse: collapse; }
+.invoice tr:nth-child(odd), .ledger > div:nth-child(odd) { background: hsl(var(--muted)); }
+.invoice th, .invoice td { padding: 16px 24px; font-size: 18px; font-weight: 400; text-align: left; } .invoice td { text-align: right; }
+.invoice del { color: hsl(var(--destructive)); margin-right: 12px; } .invoice ins { font-weight: 700; text-decoration: none; border-bottom: 3px solid hsl(var(--success)); }
+.invoice p { padding: 16px 24px; border-top: 1px solid hsl(var(--input)); text-align: right; }
+.ledger > div { display: grid; grid-template-columns: minmax(130px, 240px) 1fr; gap: 20px; padding: 12px 20px; } .ledger dt { font-weight: 700; }

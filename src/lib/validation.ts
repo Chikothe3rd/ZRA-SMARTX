@@ -1,4 +1,4 @@
-import { validateTPIN, validateVATRate, validateMandatoryFields, ZRA_CONSTANTS } from './zraValidationRules';
+import { validateTPIN, validateVATRate, validateMandatoryFields, findField, ZRA_CONSTANTS } from './zraValidationRules';
 import type { ValidationIssue, ValidationResult, ValidationStats } from '../types';
 
 type AnyRecord = Record<string, unknown>;
@@ -436,8 +436,8 @@ export function validateAndFix(data: unknown, fileType: 'xml' | 'csv' | 'json'):
           category: 'schema',
         });
       }
-    } else {
-      // No line items field at all
+    } else if (fileType !== 'csv') {
+      // A CSV row is itself one line, so only nested formats need a separate list
       issues.push({
         severity: 'error',
         field: `LineItems (Record ${index + 1})`,
@@ -554,9 +554,7 @@ export function validateAndFix(data: unknown, fileType: 'xml' | 'csv' | 'json'):
     const missingStructure: string[] = [];
     
     requiredFields.forEach(field => {
-      const hasField = record[field] !== undefined || 
-                       record[field.toLowerCase()] !== undefined ||
-                       record[field.charAt(0).toLowerCase() + field.slice(1)] !== undefined;
+      const hasField = findField(record, field) !== undefined;
       if (!hasField) {
         missingStructure.push(field);
       }

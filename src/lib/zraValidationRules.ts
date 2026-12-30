@@ -127,6 +127,21 @@ export function validateAmountCalculation(
   return { valid: true };
 }
 
+/** Column names that mean the same thing, so a file with "Date" isn't told its date is missing. */
+const FIELD_ALIASES: Record<string, string[]> = {
+  InvoiceDate: ['Date', 'TransactionDate'],
+  InvoiceNumber: ['InvoiceNo'],
+  GrandTotal: ['TotalAmount', 'Total'],
+};
+
+export function findField(record: Record<string, unknown>, field: string): unknown {
+  for (const name of [field, ...(FIELD_ALIASES[field] ?? [])]) {
+    const value = record[name] ?? record[name.toLowerCase()] ?? record[name.charAt(0).toLowerCase() + name.slice(1)];
+    if (value !== undefined) return value;
+  }
+  return undefined;
+}
+
 /**
  * Checks if all mandatory fields are present
  */
@@ -138,7 +153,7 @@ export function validateMandatoryFields(record: unknown): { valid: boolean; miss
   for (const field of ZRA_FIELD_REQUIREMENTS.MANDATORY_INVOICE_FIELDS) {
     let value: unknown;
     if (isObj(record)) {
-      value = (record as Record<string, unknown>)[field] ?? (record as Record<string, unknown>)[field.toLowerCase()] ?? (record as Record<string, unknown>)[field.charAt(0).toLowerCase() + field.slice(1)];
+      value = findField(record, field);
     } else {
       value = undefined;
     }

@@ -57,45 +57,27 @@ export function FileUpload({ onFilesSelected, isProcessing }: FileUploadProps) {
         onDragOver={handleDrag}
         onDrop={handleDrop}
         className={cn(
-          'relative border-2 border-dashed rounded-lg p-12 text-center transition-all duration-200',
+          'relative border-2 border-dashed rounded-lg p-8',
           isDragging
-            ? 'border-primary bg-primary/5 scale-105'
-            : 'border-border hover:border-primary/50',
+            ? 'border-primary bg-muted'
+            : 'border-input',
           isProcessing && 'opacity-50 pointer-events-none'
         )}
       >
         <input
           type="file"
           id="file-upload"
-          className="hidden"
+          className="sr-only"
           accept=".xml,.csv,.json"
           multiple
           onChange={handleFileInput}
           disabled={isProcessing}
         />
         
-        <div className="space-y-4">
-          <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
-            <Upload className="w-8 h-8 text-primary" />
-          </div>
-          
-          <div>
-            <h3 className="text-xl font-semibold mb-2">Upload Invoice Files</h3>
-            <p className="text-muted-foreground">
-              Drag and drop your files here, or click to browse
-            </p>
-          </div>
-
-          <Button asChild variant="outline" size="lg" disabled={isProcessing}>
-            <label htmlFor="file-upload" className="cursor-pointer">
-              Select Files
-            </label>
-          </Button>
-
-          <p className="text-sm text-muted-foreground">
-            Supported formats: XML, CSV, JSON
-          </p>
-        </div>
+        <Button asChild size="lg" disabled={isProcessing}>
+          <label htmlFor="file-upload" className="cursor-pointer">Choose files</label>
+        </Button>
+        <p className="mt-3">or drop CSV, JSON or XML files here</p>
       </div>
 
       {selectedFiles.length > 0 && (
@@ -116,23 +98,13 @@ export function FileUpload({ onFilesSelected, isProcessing }: FileUploadProps) {
             </ul>
           </div>
 
-          <div className="bg-accent/10 border border-accent/30 rounded-lg p-4 flex gap-3">
-            <AlertCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-            <div className="text-sm">
-              <p className="font-medium text-accent-foreground">Privacy Notice</p>
-              <p className="text-muted-foreground mt-1">
-                All validation is performed client-side in your browser. No data is sent to external servers.
-              </p>
-            </div>
-          </div>
-
           <Button 
             onClick={handleValidate} 
             disabled={isProcessing}
             size="lg"
             className="w-full"
           >
-            {isProcessing ? 'Processing...' : 'Validate & Fix'}
+            {isProcessing ? 'Checking…' : 'Check these files'}
           </Button>
         </div>
       )}

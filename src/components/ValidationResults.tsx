@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DownloadOptions } from '@/components/DownloadOptions';
 import { FileComparisonModal } from '@/components/FileComparisonModal';
-import { ValidationStats } from '@/components/ValidationStats';
 import { IssueFilters } from '@/components/IssueFilters';
 import { useIssueFilter } from '@/hooks/useIssueFilter';
 import { generateCSVReport, generateMarkdownReport } from '@/utils/exportReport';
@@ -59,47 +58,10 @@ function FileIssuesPanel({ file, onCompare, expandedIssues, toggleIssue }: { fil
 				issueCounts={issueCounts}
 			/>
 
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-				<Card>
-					<CardContent className="pt-6">
-						<div className="space-y-2">
-							<p className="text-sm font-medium text-muted-foreground">File Status</p>
-							{file.result.issues.filter(i => i.severity === 'error' && !i.autoFixed).length === 0 ? (
-								<Badge className="bg-success text-success-foreground">✓ Ready for Submission</Badge>
-							) : (
-								<Badge variant="destructive">⚠ Requires Review</Badge>
-							)}
-						</div>
-					</CardContent>
-				</Card>
-
-				<Card>
-					<CardContent className="pt-6">
-						<div className="space-y-2">
-							<p className="text-sm font-medium text-muted-foreground">Total Issues</p>
-							<p className="text-2xl font-bold">{file.result.issues.length}</p>
-						</div>
-					</CardContent>
-				</Card>
-
-				<Card>
-					<CardContent className="pt-6">
-						<div className="space-y-2">
-							<p className="text-sm font-medium text-muted-foreground">Auto-Fixed</p>
-							<p className="text-2xl font-bold text-success">{file.result.issues.filter(i => i.autoFixed).length}</p>
-						</div>
-					</CardContent>
-				</Card>
-
-				<Card>
-					<CardContent className="pt-6">
-						<div className="space-y-2">
-							<p className="text-sm font-medium text-muted-foreground">File Type</p>
-							<Badge variant="outline" className="text-sm uppercase">{file.type}</Badge>
-						</div>
-					</CardContent>
-				</Card>
-			</div>
+			<p className="text-lg">
+				{issueCounts.manualReview === 0 ? <strong className="text-success">Ready to download.</strong> : <strong className="text-destructive">{issueCounts.manualReview} to fix by hand.</strong>}{' '}
+				{issueCounts.autoFixed} of {issueCounts.all} issues corrected automatically.
+			</p>
 
 			<Card>
 				<CardHeader>
@@ -113,7 +75,7 @@ function FileIssuesPanel({ file, onCompare, expandedIssues, toggleIssue }: { fil
 							Compare Files
 						</Button>
 					</CardTitle>
-					<CardDescription>Filtered and sorted validation issues</CardDescription>
+					<CardDescription>Open an issue to see the value before and after.</CardDescription>
 				</CardHeader>
 
 				<CardContent className="space-y-3">
@@ -144,7 +106,7 @@ function FileIssuesPanel({ file, onCompare, expandedIssues, toggleIssue }: { fil
 														<Badge variant={issue.severity === 'error' ? 'destructive' : issue.severity === 'warning' ? 'secondary' : 'outline'}>{issue.severity}</Badge>
 														{issue.category && <Badge variant="outline" className="capitalize">{issue.category}</Badge>}
 														<code className="text-sm bg-muted px-2 py-0.5 rounded">{issue.field}</code>
-														{issue.autoFixed && <Badge className="bg-success text-success-foreground"><CheckCircle className="h-3 w-3 mr-1" />Auto-Fixed</Badge>}
+														{issue.autoFixed && <Badge className="bg-success text-success-foreground"><CheckCircle className="h-3 w-3 mr-1" />Corrected</Badge>}
 														{issue.confidence && <Badge variant="outline" className="text-xs">{issue.confidence} confidence</Badge>}
 													</div>
 
@@ -184,7 +146,7 @@ function FileIssuesPanel({ file, onCompare, expandedIssues, toggleIssue }: { fil
 export default function ValidationResults({ processedFiles, onDownload, onReset }: ValidationResultsProps) {
 	const [comparisonFile, setComparisonFile] = useState<ProcessedFile | null>(null);
 	const [expandedIssues, setExpandedIssues] = useState<Set<string>>(new Set());
-	const [activeTab, setActiveTab] = useState('overview');
+	const [activeTab, setActiveTab] = useState('issues');
 
 	const toggleIssue = (key: string) => {
 		setExpandedIssues((prev) => {
@@ -232,28 +194,23 @@ export default function ValidationResults({ processedFiles, onDownload, onReset 
 		<div className="space-y-6 animate-fade-in">
 			<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
 				<div>
-					<h2 className="text-2xl font-bold">Validation Results</h2>
-					<p className="text-muted-foreground">{processedFiles.length} file(s) processed</p>
+					<h2 className="text-2xl font-bold">What we found</h2>
+					<p className="text-muted-foreground">{processedFiles.length} file(s) checked</p>
 				</div>
 
 				<div className="flex flex-wrap gap-2">
-					<Button variant="outline" size="sm" onClick={handleExportCSV}><FileSpreadsheet className="mr-2 h-4 w-4" />Export CSV</Button>
-					<Button variant="outline" size="sm" onClick={handleExportMarkdown}><Download className="mr-2 h-4 w-4" />Export Report</Button>
+					<Button variant="outline" size="sm" onClick={handleExportCSV}><FileSpreadsheet className="mr-2 h-4 w-4" />Issues as CSV</Button>
+					<Button variant="outline" size="sm" onClick={handleExportMarkdown}><Download className="mr-2 h-4 w-4" />Issues as text</Button>
 					<DownloadOptions onDownload={onDownload} />
-					<Button variant="outline" onClick={onReset}><RotateCcw className="mr-2 h-4 w-4" />Validate New Files</Button>
+					<Button variant="outline" onClick={onReset}><RotateCcw className="mr-2 h-4 w-4" />Check other files</Button>
 				</div>
 			</div>
 
 			<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-				<TabsList className="grid w-full grid-cols-2 lg:grid-cols-3">
-					<TabsTrigger value="overview">Overview & Stats</TabsTrigger>
-					<TabsTrigger value="issues">Detailed Issues</TabsTrigger>
-					<TabsTrigger value="files">File Comparison</TabsTrigger>
+				<TabsList className="grid w-full grid-cols-2">
+					<TabsTrigger value="issues">Issues</TabsTrigger>
+					<TabsTrigger value="files">Before and after</TabsTrigger>
 				</TabsList>
-
-				<TabsContent value="overview" className="space-y-6 mt-6">
-					<ValidationStats processedFiles={processedFiles} />
-				</TabsContent>
 
 				<TabsContent value="issues" className="space-y-6 mt-6">
 					<Tabs defaultValue={processedFiles[0]?.name} className="w-full">
@@ -280,7 +237,7 @@ export default function ValidationResults({ processedFiles, onDownload, onReset 
 							<Card key={file.name}>
 								<CardHeader>
 									<CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" />{file.name}</CardTitle>
-									<CardDescription>{file.type.toUpperCase()} • {file.result.issues.length} issue(s) found</CardDescription>
+									<CardDescription>{file.type.toUpperCase()}, {file.result.issues.length} issue(s) found</CardDescription>
 								</CardHeader>
 								<CardContent>
 									<div className="flex items-center gap-2">
