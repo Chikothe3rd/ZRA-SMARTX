@@ -44,3 +44,7 @@ npm test
 ## Limits
 
 The rules cover common cases, not all of Zambian tax law. Check the current rules before you submit.
+
+## How it was built
+
+The interface was redesigned and bugs were fixed in December 2026 with help from Claude, an AI assistant.
